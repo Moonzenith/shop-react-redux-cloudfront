@@ -5,29 +5,35 @@ import { server } from '~/mocks/server';
 import { rest } from 'msw';
 import API_PATHS from '~/constants/apiPaths';
 import { CartItem } from '~/models/CartItem';
-import { Product } from '~/models/Product';
+import { AvailableProduct } from '~/models/Product';
 import { renderWithProviders } from '~/testUtils';
 import { screen, waitForElementToBeRemoved } from '@testing-library/react';
 import { formatAsPrice } from '~/utils/utils';
 
 test('Renders products list', async () => {
-  const products: Product[] = [
+  const products: AvailableProduct[] = [
     {
       id: '1',
       title: 'Product 1',
       description: 'Product 1 description',
       price: 1,
+      count: 5,
     },
     {
       id: '2',
       title: 'Product 2',
       description: 'Product 2 description',
       price: 2,
+      count: 0,
     },
   ];
   server.use(
     rest.get('https://products.test/products', (req, res, ctx) => {
-      return res(ctx.status(200), ctx.delay(), ctx.json<Product[]>(products));
+      return res(
+        ctx.status(200),
+        ctx.delay(),
+        ctx.json<AvailableProduct[]>(products)
+      );
     }),
     rest.get(`${API_PATHS.cart}/profile/cart`, (req, res, ctx) => {
       return res(ctx.status(200), ctx.json<CartItem[]>([]));
@@ -40,6 +46,8 @@ test('Renders products list', async () => {
   );
 
   await waitForElementToBeRemoved(() => screen.queryByText(/Loading/));
+  expect(screen.getByText('In stock: 5')).toBeInTheDocument();
+  expect(screen.getByText('Out of stock')).toBeInTheDocument();
   products.forEach((product) => {
     expect(screen.getByText(product.title)).toBeInTheDocument();
     expect(screen.getByText(formatAsPrice(product.price))).toBeInTheDocument();

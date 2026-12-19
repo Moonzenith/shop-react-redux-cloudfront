@@ -1,6 +1,6 @@
 import axios, { AxiosError } from 'axios';
 import API_PATHS from '~/constants/apiPaths';
-import { AvailableProduct, Product } from '~/models/Product';
+import { AvailableProduct } from '~/models/Product';
 import { useQuery, useQueryClient, useMutation } from 'react-query';
 import React from 'react';
 
@@ -17,12 +17,15 @@ export function useAvailableProducts() {
 }
 
 export function useCatalogProducts() {
-  return useQuery<Product[], AxiosError>('catalog-products', async () => {
-    const res = await axios.get<Product[]>(
-      `${import.meta.env.VITE_PRODUCTS_API_URL}/products`
-    );
-    return res.data;
-  });
+  return useQuery<AvailableProduct[], AxiosError>(
+    'catalog-products',
+    async () => {
+      const res = await axios.get<AvailableProduct[]>(
+        `${import.meta.env.VITE_PRODUCTS_API_URL}/products`
+      );
+      return res.data;
+    }
+  );
 }
 
 export function useInvalidateAvailableProducts() {

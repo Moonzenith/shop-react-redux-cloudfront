@@ -20,7 +20,7 @@ export default function Products() {
   return (
     <Grid container spacing={4}>
       {/* eslint-disable-next-line @typescript-eslint/no-unused-vars */}
-      {data.map((product) => (
+      {data.map(({ count, ...product }) => (
         <Grid item key={product.id} xs={12} sm={6} md={4}>
           <Card
             sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}
@@ -59,6 +59,9 @@ export default function Products() {
                 {product.title}
               </Typography>
               <Typography>{formatAsPrice(product.price)}</Typography>
+              <Typography variant="body2" color="text.secondary">
+                {count === 0 ? 'Out of stock' : `In stock: ${count}`}
+              </Typography>
             </CardContent>
             <CardActions>
               <AddProductToCart product={product} />
