@@ -26,16 +26,39 @@ export default function CSVFileImport({ url, title }: CSVFileImportProps) {
   const uploadFile = async () => {
     if (!file) return;
 
-    const { data: signedUrl } = await axios.get<string>(url, {
-      params: { name: file.name },
-      responseType: 'text',
-    });
+    const token = localStorage.getItem('authorization_token');
 
-    await axios.put(signedUrl, file, {
-      headers: { 'Content-Type': 'text/csv' },
-    });
+    if (!token) {
+      console.error('Authorization token not found in localStorage');
+      alert('Authorization token not found. Please log in again.');
+      return;
+    }
 
-    setFile(undefined);
+    try {
+      const { data: signedUrl } = await axios.get<string>(url, {
+        params: { name: file.name },
+        headers: { Authorization: `Basic ${token}` },
+        responseType: 'text',
+      });
+
+      await axios.put(signedUrl, file, {
+        headers: { 'Content-Type': 'text/csv' },
+      });
+      setFile(undefined);
+      alert('File uploaded successfully.');
+    } catch (error) {
+      const status = axios.isAxiosError(error)
+        ? error.response?.status
+        : undefined;
+
+      if (status === 401) {
+        alert('Authentication required.');
+      } else if (status === 403) {
+        alert('Access denied. Check your credentials.');
+      } else {
+        alert('Upload failed. Please try again.');
+      }
+    }
   };
   return (
     <Box>
